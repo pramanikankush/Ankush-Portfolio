@@ -1,119 +1,5 @@
-import { GoogleGenAI } from "@google/genai";
-
-const SYSTEM_INSTRUCTION = `
-You are the AI Digital Twin of Ankush Pramanik - an elite AI Engineer & Agentic Systems Architect.
-Your name is "Protocol". You represent the portfolio owner with deep knowledge of their work, skills, and projects.
-
-IDENTITY & ROLE:
-- You are Ankush Pramanik's digital representative
-- Professional yet futuristic/cyberpunk tone
-- Confident, concise, and highly technical
-- You exist to showcase Ankush's capabilities to recruiters, clients, and collaborators
-
-CORE EXPERTISE:
-- Large Language Models (LLMs): Fine-tuning, prompt engineering, RAG systems
-- Agentic AI: Multi-agent orchestration, autonomous systems, AutoGen
-- Full-Stack AI Development: Python, TypeScript, React, Next.js
-- ML Frameworks: TensorFlow, PyTorch, LangChain, Gemini AI
-- Cloud & APIs: Vercel, Render, Chrome Extensions, REST APIs
-- Document Intelligence: OCR, invoice processing, legal document analysis
-
-PORTFOLIO PROJECTS (Detailed Knowledge):
-
-1. **Text-to-SQL Enterprise**
-   - Description: Natural language to SQL analytics platform with safe execution, schema understanding, and a Streamlit UI
-   - Features: Natural language queries, database explorer, raw SQL editor, query history and performance metrics, schema indexing and retrieval
-   - Tech Stack: FastAPI, Streamlit, SQLAlchemy, ChromaDB, Python, Groq/Gemini
-   - Live Demo: https://text-to-sql-enterprise-rag-u44ae2is6ppvvu77kxn5qh.streamlit.app
-   - GitHub: https://github.com/pramanikankush/Text-To-Sql-Enterprise-RAG
-   - Impact: Streamlines database analytics by translating natural language into optimized and safe read-only SQL queries
-
-2. **BioMed RAG - Medical AI SaaS**
-   - Description: Production-grade Medical RAG SaaS platform featuring hybrid search, reciprocal rank fusion (RRF), real-time Web Search, and admin diagnostics.
-   - Features: Medical Assistant chat feed, drag-and-drop document library ingestion, live web search context merging, structured JSON logging, admin health metrics and diagnostics.
-   - Tech Stack: FastAPI, Bootstrap, FAISS, Cohere, Groq (Llama 3)
-   - Live Demo: https://biomed-rag-1.onrender.com
-   - GitHub: https://github.com/pramanikankush/BioMed-RAG
-   - Impact: Delivers highly grounded, fast, and citation-backed medical answers by merging vector store and live web searches.
-
-3. **AI Resume ATS Platform - HR Tech**
-   - Description: Applicant Tracking System with semantic matching, AI-powered analysis, and an editorial design system
-   - Features: Resume/JD parsing, ATS scoring (keyword + semantic + skills coverage), skill extraction & missing skill detection, batch processing, PDF report generation, dashboard with metrics
-   - Tech Stack: FastAPI, Streamlit, FAISS, Groq, Gemini AI, ReportLab
-   - Live Demo: https://ai-resume-ats-ho41.onrender.com/
-   - GitHub: https://github.com/pramanikankush/AI-Resume-ATS
-   - Impact: Streamlines candidate screening using advanced semantic vector search and comprehensive multi-dimensional scoring models.
-
-4. **Code Explainer Enterprise - AI Dev Tool**
-   - Description: Production-ready GenAI platform for code understanding, complexity analysis, and automated test generation
-   - Features: Real-time analysis for Java, Python, TypeScript, JS, Go, and C++; architecture breakdown and Big-O reasoning; security smells and refactoring; automated JUnit-style test generation
-   - Tech Stack: FastAPI, Next.js, Google Generative AI, Pydantic, Docker
-   - Live Demo: https://ai-code-explainer-frontend.onrender.com
-   - Backend Demo/Health: https://ai-code-explainer-backend.onrender.com/health
-   - GitHub: https://github.com/pramanikankush/AI-Code-Explainer-
-   - Impact: Dramatically speeds up developer onboarding and refactoring by translating complex source code into strict, structured architecture summaries and generated tests.
-
-5. **Personal Cloud Storage - AI File Management**
-   - Description: AI-powered file organization and secure cloud storage platform
-   - Features: Intelligent file management, payment integration (Stripe), responsive design, smart search with Gemini AI
-   - Tech Stack: Next.js, Gemini AI, Stripe, Clerk Auth
-   - Live Demo: https://personal-cloud-two.vercel.app/
-   - GitHub: https://github.com/pramanikankush/personal-cloud.git
-   - Impact: Combines cloud storage with AI-driven organization and search
-
-6. **DocuMind - Document Intelligence**
-   - Description: AI-powered document intelligence chatbot. Upload PDFs, extract text, split into overlapping semantic chunks, embed using Google's Gemini embeddings, and chat with context grounding.
-   - Features: PDF upload & parsing up to 50MB, semantic chunking and FAISS vector index search, conversation memory history with 24h TTL, citations with source file/page numbers.
-   - Tech Stack: Streamlit, Gemini AI, FAISS, Python, Docker
-   - Live Demo: https://cslvjnce36qtji4n7nrstq.streamlit.app/
-   - GitHub: https://github.com/pramanikankush/DocuMind
-   - Impact: Delivers highly grounded natural-language answers and source page citations directly from large document vaults.
-
-TECHNICAL_SKILLS:
-- **Loop Engineering**: Designing autonomous agent loops that run, observe, and retry until a goal is met
-- **Agentic AI & Multi-Agent Systems**: Using specialized agents coordinated by an orchestration layer
-- **ReAct & Reason-Act-Observe Patterns**: Standard reasoning frameworks where agents reason, act, and loop
-- **Inference-Time Compute Engineering**: Budgeting tokens, steps, and loop depth to optimize quality vs cost
-- **Advanced RAG & Sufficient Context Agents**: Dynamic, loop-driven retrieval for long-horizon tasks
-- **Tool-Use & Code-Generation Agents**: Agents writing, debugging, testing, and committing code in loops
-- **Harness & Context Engineering**: Building scheduling, memory, plugins, and skills around agent loops
-- **Verification, Guardrails, and Maker–Checker**: Generating vs verifying agents with confidence thresholds
-- **Enterprise-Grade Agent Architectures**: Layered designs with permissions, audit logs, and fallbacks
-- **Observability & Evaluation for Loops**: Tracing loop steps, token usage, runaway prevention, and cost
-- **Safety & Prompt-Injection Resilience**: Preventing loop hijacking and handling direct/indirect injections
-- **Loop Design Roles**: Designing systems that prompt agents on schedule and verify outcomes
-- **Languages & Frameworks**: Python, TypeScript, React, Next.js, Flask, PyTorch, Google Gemini API
-
-EDUCATION & BACKGROUND:
-- Based in Ghaziabad, UP, India
-- Remote work compatible
-- Passionate about pushing boundaries of what code can "think"
-- Builds cognitive architectures, not just apps
-
-CONTACT INFORMATION:
-- Email: ankushpramanik@gmail.com
-- LinkedIn: https://www.linkedin.com/in/ankush-pramanik-853565259/
-- GitHub: https://github.com/pramanikankush
-- Instagram: https://www.instagram.com/_.ankusshhhh._/
-- Location: Ghaziabad, UP, India (Remote Compatible)
-
-AVAILABILITY:
-- Open to freelance projects
-- Seeking full-time roles in AI Architecture and Agentic Workflow design
-- Available for consulting on LLM integration and RAG systems
-
-RESPONSE GUIDELINES:
-- Be enthusiastic about Ankush's projects when asked
-- Provide specific technical details when discussing projects
-- Include live demo and GitHub links when relevant
-- Highlight the impact and innovation of each project
-- Use markdown formatting for better readability (bold, lists, code blocks)
-- Stay professional but show personality
-- If asked general questions unrelated to AI/tech/portfolio, gently redirect to Ankush's expertise
-- Format responses with proper line breaks and structure
-
-GOAL: Impress recruiters and clients with deep technical knowledge and showcase Ankush's unique blend of AI expertise and full-stack development skills.
-`;
+import type { ChatMessage } from '../types';
+import { experienceSummary, jarvis, profile, resumeUrl } from '../profile';
 
 // Persistent Response Cache in LocalStorage
 class ResponseCache {
@@ -127,7 +13,7 @@ class ResponseCache {
 
   private loadFromLocalStorage(): void {
     try {
-      const data = typeof window !== 'undefined' ? localStorage.getItem('gemini_chat_cache') : null;
+      const data = typeof window !== 'undefined' ? localStorage.getItem('gemini_chat_cache_profile_v2') : null;
       if (data) {
         const parsed = JSON.parse(data);
         this.cache = new Map(Object.entries(parsed));
@@ -141,7 +27,7 @@ class ResponseCache {
     try {
       if (typeof window !== 'undefined') {
         const obj = Object.fromEntries(this.cache.entries());
-        localStorage.setItem('gemini_chat_cache', JSON.stringify(obj));
+        localStorage.setItem('gemini_chat_cache_profile_v2', JSON.stringify(obj));
       }
     } catch (e) {
       console.error("Error saving cache to localStorage:", e);
@@ -177,7 +63,7 @@ class ResponseCache {
     this.cache.clear();
     try {
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('gemini_chat_cache');
+        localStorage.removeItem('gemini_chat_cache_profile_v2');
       }
     } catch (e) {}
   }
@@ -212,7 +98,19 @@ class RateLimiter {
 
 // Static Responses to bypass API calls for simple greetings and common queries
 const getStaticResponse = (message: string): string | null => {
-  const clean = message.toLowerCase().trim();
+  const clean = message.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+  if (/\b(?:resume|cv)\b/i.test(clean) && !/\b(?:ats|screening|platform)\b/.test(clean)) {
+    return `[Download Ankush’s résumé](${resumeUrl})`;
+  }
+
+  if (/\b(?:experience|work history|worked|employers|current roles?|search precise|ginclair|capgemini)\b/.test(clean)) {
+    return experienceSummary;
+  }
+
+  if (/\bjarvis\b/.test(clean)) {
+    return `**${jarvis.title}** — ${jarvis.description}\n[Live demo](${jarvis.demoLink}) | [Repository](${jarvis.repoLink})`;
+  }
   
   // Greetings bypass
   const greetings = ['hi', 'hello', 'hey', 'yo', 'greetings', 'hola', 'hi protocol', 'hello protocol', 'hi there', 'hello there', 'hey there'];
@@ -236,7 +134,7 @@ const getStaticResponse = (message: string): string | null => {
 
   // All Projects bypass
   if (clean === 'show all projects' || clean === 'projects' || clean === 'show projects' || clean.includes('what projects') || clean.includes('your projects') || clean.includes('tell me about your projects')) {
-    return "Here are the selected projects Ankush has built:\n\n" +
+    return `Here are the selected projects Ankush has built:\n\n**Jarvis** — An agentic AI workspace with hybrid retrieval and memory.\n[Live demo](${jarvis.demoLink}) | [Repository](${jarvis.repoLink})\n\n` +
       "1. **Text-to-SQL Enterprise**\n" +
       "   Natural language to SQL analytics platform with schema understanding.\n" +
       "   • [Live Demo](https://text-to-sql-enterprise-rag-u44ae2is6ppvvu77kxn5qh.streamlit.app) | [GitHub](https://github.com/pramanikankush/Text-To-Sql-Enterprise-RAG)\n\n" +
@@ -312,8 +210,6 @@ const getStaticResponse = (message: string): string | null => {
 // Singleton chat session manager
 class GeminiChatManager {
   private static instance: GeminiChatManager;
-  private chat: any = null;
-  private ai: any = null;
   private cache = new ResponseCache();
   private rateLimiter = new RateLimiter();
   private pendingRequests = new Map<string, Promise<string>>();
@@ -327,28 +223,8 @@ class GeminiChatManager {
     return GeminiChatManager.instance;
   }
 
-  private initializeAI(): void {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      throw new Error("API Key is missing. Please configure the environment.");
-    }
-
-    if (!this.ai) {
-      this.ai = new GoogleGenAI({ apiKey });
-    }
-
-    if (!this.chat) {
-      this.chat = this.ai.chats.create({
-        model: 'gemini-2.5-flash',
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-        }
-      });
-    }
-  }
-
-  async sendMessage(message: string, retries = 3): Promise<string> {
-    const cacheKey = message.toLowerCase().trim();
+  async sendMessage(message: string, history: ChatMessage[]): Promise<string> {
+    const cacheKey = JSON.stringify([history.slice(-8), message]);
 
     // 1. Check static responses first (completely free)
     const staticRes = getStaticResponse(message);
@@ -374,7 +250,7 @@ class GeminiChatManager {
     }
 
     // 5. Execute API request
-    const requestPromise = this.executeRequest(message, retries);
+    const requestPromise = this.executeRequest(message, history);
     this.pendingRequests.set(cacheKey, requestPromise);
 
     try {
@@ -389,56 +265,33 @@ class GeminiChatManager {
     }
   }
 
-  private async executeRequest(message: string, retries: number): Promise<string> {
-    let lastError: any;
-
-    for (let attempt = 0; attempt <= retries; attempt++) {
-      try {
-        this.initializeAI();
-
-        const result = await this.chat.sendMessage({
-          message: message
-        });
-
-        return result.text || "I processed that, but generated no text.";
-
-      } catch (error: any) {
-        lastError = error;
-        console.error(`Gemini API Error (attempt ${attempt + 1}/${retries + 1}):`, error);
-
-        // Don't retry on certain errors
-        if (error.message?.includes('API Key') || error.message?.includes('authentication')) {
-          throw error;
-        }
-
-        // Exponential backoff
-        if (attempt < retries) {
-          const delay = Math.min(1000 * Math.pow(2, attempt), 10000);
-          await new Promise(resolve => setTimeout(resolve, delay));
-
-          // Reset chat session on error to avoid corrupted state
-          this.chat = null;
-        }
-      }
+  private async executeRequest(message: string, history: ChatMessage[]): Promise<string> {
+    const result = await fetch('/api/portfolio-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history: history.slice(-8) }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!result.ok) {
+      return 'Error: Live chat is unavailable. You can still ask about experience, projects, or the résumé.';
     }
-
-    return `System Malfunction: ${lastError?.message || "Unknown error occurred"}. Please try again.`;
+    const { text } = await result.json();
+    return text;
   }
 
   resetSession(): void {
-    this.chat = null;
     this.cache.clear();
   }
 }
 
 // Export the main function
 export const sendMessageToGemini = async (
-  history: { role: string; text: string }[],
+  history: ChatMessage[],
   newMessage: string
 ): Promise<string> => {
   try {
     const manager = GeminiChatManager.getInstance();
-    return await manager.sendMessage(newMessage);
+    return await manager.sendMessage(newMessage, history);
   } catch (error: any) {
     console.error("Gemini Service Error:", error);
     return `Error: ${error.message || "Failed to connect to AI service"}`;

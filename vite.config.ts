@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import viteCompression from 'vite-plugin-compression';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { nodePortfolioChat } from './server/nodePortfolioChat';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
@@ -15,6 +16,19 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [
         react(),
+        {
+          name: 'portfolio-chat',
+          configureServer(server) {
+            server.middlewares.use('/api/portfolio-chat', (request, response) => {
+              void nodePortfolioChat(request, response, env.GEMINI_API_KEY);
+            });
+          },
+          configurePreviewServer(server) {
+            server.middlewares.use('/api/portfolio-chat', (request, response) => {
+              void nodePortfolioChat(request, response, env.GEMINI_API_KEY);
+            });
+          },
+        },
         // Gzip compression
         viteCompression({
           algorithm: 'gzip',
@@ -35,10 +49,6 @@ export default defineConfig(({ mode }) => {
           brotliSize: true,
         }),
       ].filter(Boolean),
-      define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
-      },
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
@@ -60,8 +70,6 @@ export default defineConfig(({ mode }) => {
             manualChunks: {
               // Vendor chunk for React
               'react-vendor': ['react', 'react-dom'],
-              // Separate chunk for Gemini API
-              'gemini-vendor': ['@google/genai'],
             },
             // Optimize chunk file names
             chunkFileNames: 'assets/js/[name]-[hash].js',
@@ -76,7 +84,7 @@ export default defineConfig(({ mode }) => {
       },
       // Optimize dependencies
       optimizeDeps: {
-        include: ['react', 'react-dom', '@google/genai'],
+        include: ['react', 'react-dom'],
       },
     };
 });

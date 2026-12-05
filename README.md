@@ -37,15 +37,19 @@
 3. **Skills** - Animated skill bars showcasing AI/ML expertise
 4. **Projects** - 5 production-grade AI projects with live demos
 5. **AI Agent** - Interactive digital twin chat interface
-6. **Contact** - Social links and availability status
+6. **Contact** - Social links and résumé download
 
 ---
 
 ## 🚀 Quick Start
 
+The public résumé is served from `/Ankush_Pramanik_Resume.pdf`. Update it and the corresponding experience in `profile.ts` together.
+
+Live chat uses `/api/portfolio-chat`. Set `GEMINI_API_KEY` on the server or in the hosting platform’s function environment for Vercel or Netlify.
+
 ### Prerequisites
 - **Node.js** 18+ ([Download](https://nodejs.org/))
-- **Google Gemini API Key** ([Get one free](https://ai.google.dev/))
+- **Google Gemini API Key**, optional for live chat ([Get one](https://ai.google.dev/)). The built-in portfolio answers work without it.
 
 ### Installation
 

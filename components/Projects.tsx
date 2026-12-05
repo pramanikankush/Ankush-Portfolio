@@ -1,4 +1,5 @@
 import React from 'react';
+import { jarvis } from '../profile';
 
 interface Project {
   title: string;
@@ -6,12 +7,20 @@ interface Project {
   description: string;
   tech: string[];
   image: string;
+  imageAlt?: string;
   demoLink: string;
   repoLink: string;
   backendLink?: string;
 }
 
 const projects: Project[] = [
+  {
+    ...jarvis,
+    category: 'Agentic AI Workspace',
+    tech: ['Python', 'FastAPI', 'Hybrid RAG', 'Pydantic', 'Docker'],
+    image: '/images/transition_abstract_graphic.png',
+    imageAlt: '',
+  },
   {
     title: "Text-to-SQL Enterprise",
     category: "SQL RAG Analytics",
@@ -42,8 +51,8 @@ const projects: Project[] = [
   {
     title: "Code Explainer Enterprise",
     category: "AI Code Analytics",
-    description: "Production-ready GenAI platform for deep code understanding, Big-O complexity analysis, security smell detection, and automated JUnit test generation. Note: Wake Backend first to spin up the API if cold.",
-    tech: ["FastAPI", "Next.js", "Gemini AI", "Pydantic", "Tailwind", "Docker"],
+    description: "GenAI code analysis across six languages, with Big-O analysis, security findings, and refactoring workflows. Wake the backend first if the demo is cold.",
+    tech: ["FastAPI", "Pydantic", "OpenAI SDK", "LangGraph", "Docker", "Langfuse"],
     image: "/images/projects/code-explainer-preview.png",
     demoLink: "https://ai-code-explainer-frontend.onrender.com",
     repoLink: "https://github.com/pramanikankush/AI-Code-Explainer-",
@@ -77,27 +86,13 @@ export const Projects: React.FC = () => {
 
       <div className="container mx-auto px-6 relative z-10">
 
-        {/* Header */}
-        <div className="mb-20 flex flex-col md:flex-row justify-between items-end gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 bg-brand-orange rounded-full animate-pulse"></span>
-              <span className="font-mono text-xs text-brand-orange tracking-widest uppercase">System Deployments</span>
-            </div>
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none">
-              SELECTED <br /> <span className="text-neutral-800 stroke-text">WORKS</span>
-            </h2>
-          </div>
-          <div className="hidden md:block mb-2">
-            <span className="font-mono text-xs text-neutral-500">INDEX: 001 - 006</span>
-          </div>
-        </div>
+        <h2 className="portfolio-section-title">Selected work</h2>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {projects.map((project, index) => (
+        <div className="portfolio-project-grid">
+          {projects.map((project) => (
             <div
-              key={index}
+              key={project.title}
               className="group relative bg-neutral-900/30 backdrop-blur-sm border border-neutral-800 hover:border-brand-orange/40 rounded-sm overflow-hidden flex flex-col transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(255,85,0,0.1)]"
             >
 
@@ -110,7 +105,8 @@ export const Projects: React.FC = () => {
 
                 <img
                   src={project.image}
-                  alt={project.title}
+                  alt={project.imageAlt ?? `${project.title} interface`}
+                  loading="lazy"
                   className="w-full h-full object-cover filter grayscale contrast-125 group-hover:grayscale-0 group-hover:contrast-100 scale-100 group-hover:scale-105 transition-all duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)]"
                 />
 
@@ -144,7 +140,7 @@ export const Projects: React.FC = () => {
                   </div>
 
                   {/* Links */}
-                  <div className="flex items-center gap-6 pt-6 border-t border-neutral-800 group-hover:border-neutral-700/50 transition-colors">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-6 border-t border-neutral-800 group-hover:border-neutral-700/50 transition-colors">
                     <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white hover:text-brand-orange transition-colors">
                       Live View
                       <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -155,7 +151,7 @@ export const Projects: React.FC = () => {
                         <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                       </a>
                     )}
-                    <a href={project.repoLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 hover:text-white transition-colors">
+                    <a href={project.repoLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-300 hover:text-white transition-colors">
                       Codebase
                       <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
                     </a>
@@ -166,11 +162,7 @@ export const Projects: React.FC = () => {
           ))}
         </div>
 
-        {/* Decoration */}
-        <div className="mt-12 flex flex-col items-center justify-center opacity-30">
-          <div className="h-16 w-px bg-gradient-to-b from-transparent via-brand-orange to-transparent"></div>
-          <span className="mt-4 font-mono text-[10px] tracking-widest text-brand-orange">END OF SECTION</span>
-        </div>
+
 
       </div>
     </section>

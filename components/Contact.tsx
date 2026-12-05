@@ -1,8 +1,9 @@
 import React from 'react';
+import { profile, resumeUrl } from '../profile';
 
 export const Contact: React.FC = () => {
    return (
-      <section id="contact" className="relative py-24 bg-black text-white overflow-hidden border-t border-neutral-900">
+      <section id="contact" tabIndex={-1} className="relative py-24 bg-black text-white overflow-hidden border-t border-neutral-900">
          {/* Abstract line decoration */}
          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-brand-orange/50 to-transparent opacity-50"></div>
 
@@ -12,21 +13,21 @@ export const Contact: React.FC = () => {
                   READY TO <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-500 to-white">DEPLOY?</span>
                </h2>
-               <p className="text-neutral-500 font-mono text-sm md:text-base mb-12 max-w-xl mx-auto">
-                  I am currently available for freelance projects and full-time roles in AI Architecture and Agentic Workflow design.
+               <p className="text-neutral-300 text-sm md:text-base mb-12 max-w-xl mx-auto">
+                  {profile.contactInvitation}
                </p>
 
                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <a href="mailto:ankushpramanik@gmail.com" className="group inline-flex items-center gap-3 px-8 py-4 bg-brand-orange text-white font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-all duration-300 rounded-sm">
+                  <a href="mailto:ankushpramanik@gmail.com" className="group inline-flex items-center gap-3 px-8 py-4 bg-brand-orange text-black font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-all duration-300 rounded-sm">
                      <span>Initialize Contact</span>
                      <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                   </a>
                   <a
-                     href="/Ankush_Pramanik_Resume.pdf"
-                     download="Ankush_Pramanik_Resume.pdf"
-                     className="group inline-flex items-center gap-3 px-8 py-4 border border-brand-orange text-brand-orange font-bold tracking-widest uppercase hover:bg-brand-orange hover:text-white transition-all duration-300 rounded-sm"
+                     href={resumeUrl}
+                     download={profile.resumeFile}
+                     className="group inline-flex items-center gap-3 px-8 py-4 border border-brand-orange text-brand-orange font-bold tracking-widest uppercase hover:bg-brand-orange hover:text-black transition-all duration-300 rounded-sm"
                   >
-                     <span>Resume</span>
+                     <span>Download résumé</span>
                      <svg className="w-4 h-4 transform group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                   </a>
                </div>

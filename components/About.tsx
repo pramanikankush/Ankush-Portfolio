@@ -1,4 +1,5 @@
 import React from 'react';
+import { profile } from '../profile';
 
 export const About: React.FC = () => {
   return (
@@ -29,11 +30,11 @@ export const About: React.FC = () => {
               Greetings, <span className="text-brand-orange">Humans</span> & <span className="text-neutral-500">Agents</span>.
             </h2>
 
-            <p className="text-base md:text-xl text-neutral-700 leading-relaxed font-light mb-6 text-justify md:text-left">
-              I build software that thinks. While others write standard linear code, I design autonomous agent loops that reason, verify, and self-correct until a goal is met.
+            <p className="text-base md:text-xl text-neutral-700 leading-relaxed font-light mb-6 text-left">
+              {profile.summary}
             </p>
-            <p className="text-base md:text-xl text-neutral-700 leading-relaxed font-light text-justify md:text-left">
-              From crafting context-rich RAG pipelines to orchestrating specialized multi-agent systems, I focus on building reliable agentic architectures. I am fascinated by loop engineering and inference-time compute budget optimization, building the next generation of cognitive software.
+            <p className="text-base md:text-xl text-neutral-700 leading-relaxed font-light text-left">
+              {profile.backend}
             </p>
           </div>
 
@@ -56,7 +57,8 @@ export const About: React.FC = () => {
               {/* Profile portrait */}
               <img
                 src="/images/profile.png"
-                alt="Profile Portrait"
+                alt="Ankush Pramanik"
+                loading="lazy"
                 className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-700"
               />
 
@@ -77,7 +79,7 @@ export const About: React.FC = () => {
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/sketch-header.png')] opacity-20 pointer-events-none mix-blend-overlay"></div>
 
             {/* Floating decorative elements */}
-            <div className="absolute -bottom-4 -right-4 w-12 h-12 border-2 border-neutral-400 rounded-full opacity-30 animate-pulse"></div>
+            <div className="absolute -bottom-4 -right-4 w-12 h-12 border-2 border-neutral-400 rounded-full opacity-30"></div>
             <div className="absolute -top-6 -left-6 w-8 h-8 bg-brand-orange opacity-20 rotate-45"></div>
           </div>
 

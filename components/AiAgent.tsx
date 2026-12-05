@@ -1,42 +1,32 @@
 import React, { useState, useRef, useEffect, memo } from 'react';
 import { sendMessageToGemini } from '../services/geminiService';
 import { ChatMessage } from '../types';
-import { useDebounce } from '../hooks/useDebounce';
+import { profile } from '../profile';
 
-// Simple markdown parser for AI responses
-const parseMarkdown = (text: string) => {
-  // Split by code blocks first
-  const parts = text.split(/(```[\s\S]*?```)/g);
+// Render the chat's supported Markdown as React elements.
+const parseInline = (text: string) => text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\))/g).map((token, index) => {
+  if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+    return <strong key={index} className="font-bold text-white">{token.slice(2, -2)}</strong>;
+  }
+  if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+    return <code key={index} className="bg-black/50 px-1.5 py-0.5 rounded text-green-400">{token.slice(1, -1)}</code>;
+  }
+  const link = token.match(/^\[([^\]]+)\]\(([^\s)]+)\)$/);
+  if (link && /^(https?:\/\/|mailto:|\/(?![\/\\]))/i.test(link[2])) {
+    const isExternal = !link[2].startsWith('/');
+    return <a key={index} href={link[2]} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined}
+      className="underline hover:text-white">{link[1]}</a>;
+  }
+  return token;
+});
 
-  return parts.map((part, i) => {
-    // Handle code blocks
-    if (part.startsWith('```')) {
-      const code = part.replace(/```(\w+)?\n?/g, '').replace(/```$/g, '');
-      return (
-        <pre key={i} className="bg-black/50 p-3 rounded my-2 overflow-x-auto border border-neutral-700">
-          <code className="text-xs md:text-sm text-green-400 font-mono">{code}</code>
-        </pre>
-      );
-    }
-
-    // Process inline markdown
-    let processed = part;
-
-    // Bold text **text**
-    processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
-
-    // Links [text](url)
-    processed = processed.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="underline hover:text-white transition-colors">$1</a>');
-
-    // Inline code `code`
-    processed = processed.replace(/`(.+?)`/g, '<code class="bg-black/50 px-1.5 py-0.5 rounded text-sm text-green-400">$1</code>');
-
-    // Bullet points - or *
-    processed = processed.replace(/^[\-\*]\s+(.+)$/gm, '<li class="ml-4">• $1</li>');
-
-    return <span key={i} dangerouslySetInnerHTML={{ __html: processed }} />;
-  });
-};
+const parseMarkdown = (text: string) => text.split(/(```[\s\S]*?```)/g).map((part, index) => {
+  if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
+    const code = part.slice(3, -3).replace(/^\w*\r?\n/, '');
+    return <pre key={index} className="overflow-x-auto rounded bg-black/50 p-3"><code>{code}</code></pre>;
+  }
+  return <span key={index} className="whitespace-pre-wrap">{parseInline(part)}</span>;
+});
 
 // Memoized message component to prevent unnecessary re-renders
 const MessageBubble = memo<{ msg: ChatMessage; index: number }>(({ msg, index }) => (
@@ -63,7 +53,7 @@ MessageBubble.displayName = 'MessageBubble';
 
 export const AiAgent: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'model', text: '**Identity verified. Protocol v2.5 initialized.**\n\nI am Ankush Pramanik\'s digital twin - your gateway to understanding his AI engineering capabilities.\n\nI have comprehensive knowledge of:\n• 6 production-grade AI projects (Text-to-SQL Enterprise, BioMed RAG, AI Resume ATS Platform, Code Explainer Enterprise, DocuMind, and more)\n• Expertise in RAG systems, LLMs, and agentic workflows\n• Full-stack development with Python, TypeScript, React, and Next.js\n\nAsk me anything about Ankush\'s projects, skills, or experience. I can provide live demo links, technical details, and GitHub repositories.' }
+    { role: 'model', text: `I’m the digital twin for **${profile.name}**, ${profile.role}. Ask me about his work experience, selected projects, or résumé.` }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -112,7 +102,7 @@ export const AiAgent: React.FC = () => {
             Talk to the <span className="text-brand-orange">Digital Twin</span>
           </h2>
           <p className="text-neutral-500 font-mono text-xs md:text-sm">
-            Powered by Google Gemini 2.5 Flash
+            Ask about experience, projects, or the résumé
           </p>
         </div>
 
@@ -154,7 +144,8 @@ export const AiAgent: React.FC = () => {
               }
             `}} />
             {[
-              'What is Loop Engineering?',
+              'Tell me about Ankush’s experience',
+              'Download résumé',
               'Tell me about Text-to-SQL Enterprise',
               'Show all projects',
               'How to contact Ankush?'
@@ -179,6 +170,7 @@ export const AiAgent: React.FC = () => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
+                aria-label="Message the Digital Twin"
                 placeholder="Ask about my experience..."
                 className="flex-1 bg-transparent border-none outline-none text-white font-mono placeholder-neutral-600 focus:ring-0 text-sm md:text-base"
                 disabled={isLoading}
