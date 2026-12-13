@@ -108,8 +108,8 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   min-height: 100svh;
   isolation: isolate;
   overflow: clip;
-  padding-block: clamp(2.75rem, 7vh, 5.5rem);
-  background: radial-gradient(ellipse at center, #2b150b, var(--portfolio-ink) 69%);
+  padding-block: max(var(--portfolio-header-height), 9svh) max(2rem, 6svh);
+  background: radial-gradient(ellipse at 50% 45%, #2b150b, var(--portfolio-ink) 65%);
 }
 .hero-content { position: relative; text-align: center; }
 .hero-dots {
@@ -118,7 +118,7 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   pointer-events: none;
   background: radial-gradient(circle, var(--portfolio-orange) 1px, transparent 1.5px) center / 14px 14px;
   mask-image: radial-gradient(ellipse at center, transparent 18%, #000 49%, transparent 82%);
-  opacity: .16;
+  opacity: .065;
   animation: portfolio-dots 1.4s var(--portfolio-ease) both;
 }
 .hero-identity {
@@ -131,33 +131,83 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   font-size: clamp(.83rem, 2vw, 1rem);
   font-weight: 600;
 }
-.hero-identity span { color: var(--portfolio-muted); border-left: 1px solid var(--portfolio-line); padding-left: .85rem; }
-.hero-wordmark { position: relative; }
+.hero-identity span { display: flex; align-items: center; gap: .85rem; color: var(--portfolio-muted); }
+.hero-identity span::before {
+  content: "";
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: var(--portfolio-orange);
+}
+.hero-wordmark {
+  position: relative;
+  font-size: clamp(4rem, min(24vw, 24svh), 14rem);
+}
 .hero-wordmark h1 {
   margin: 0;
-  font-size: clamp(3.75rem, min(20vw, 25vh), 13rem);
+  font-size: inherit;
   font-weight: 900;
-  letter-spacing: -.085em;
+  letter-spacing: -.075em;
   line-height: .8;
   color: var(--portfolio-white);
 }
 .hero-wordmark h1 span {
   display: block;
-  padding-right: .085em;
+  padding-right: .075em;
   animation: portfolio-title 1.1s var(--portfolio-ease) both;
 }
 .hero-wordmark h1 span + span { color: #b9b2ab; margin-top: .12em; animation-delay: 140ms; }
-.hero-scan {
+.hero-art {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(100vw, 88rem);
-  margin-left: max(-50vw, -44rem);
-  height: 1px;
-  background: var(--portfolio-orange);
-  box-shadow: 0 0 18px 2px #ff55006b;
   pointer-events: none;
-  animation: portfolio-scan 1.2s var(--portfolio-ease) 180ms both;
+  inset: 50% auto auto 50%;
+  width: 100vw;
+  height: 3.3em;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: 1fr 2.55em 1fr;
+  align-items: center;
+  color: var(--portfolio-orange);
+  animation: portfolio-unfold 1.4s var(--portfolio-ease) 180ms both;
+}
+.hero-ribbon {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: visible;
+  transform-origin: left center;
+}
+.hero-ribbon:first-child {
+  rotate: 180deg;
+  translate: 100% 0;
+}
+.hero-scan {
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 0 18px 2px #ff55006b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Offset the two axes so each crest traces a slow loop around its resting point. */
+  .hero-ribbon {
+    animation: ribbon-drift 8s ease-in-out -4s infinite alternate,
+               ribbon-swell 8s ease-in-out infinite alternate;
+    animation-composition: replace, add;
+  }
+  .hero-ribbon:last-child { animation-delay: -8s, -4s; }
+  @keyframes ribbon-drift {
+    from { scale: .945 1; }
+    to { scale: 1.055 1; }
+  }
+  @keyframes ribbon-swell {
+    from { scale: 1 .93; }
+    to { scale: 1 1.07; }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-ribbon {
+    transform: skewY(var(--bend, 0deg));
+    transition: transform .5s var(--portfolio-ease);
+  }
 }
 .hero-summary { color: #d2cbc4; margin: 1.75rem auto 1.25rem; max-width: 35ch; }
 .portfolio-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
@@ -167,6 +217,7 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   min-height: 44px;
   align-items: center;
   justify-content: center;
+  gap: .8rem;
   padding: .65rem 1rem;
   border: 1px solid #71655d;
   border-radius: 2px;
@@ -175,6 +226,7 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   font-weight: 700;
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
+.hero-content .portfolio-button:focus-visible { outline-color: var(--portfolio-white); }
 .portfolio-button:hover { border-color: var(--portfolio-orange); }
 .portfolio-button-primary { color: var(--portfolio-ink); background: var(--portfolio-orange); border-color: var(--portfolio-orange); }
 .portfolio-button-primary:hover { background: #ff7733; }
@@ -182,8 +234,21 @@ html { scroll-padding-top: var(--portfolio-header-height); }
   from { opacity: 0; transform: translateY(28px); clip-path: inset(0 0 100% 0); }
   to { opacity: 1; transform: translateY(0); clip-path: inset(0); }
 }
-@keyframes portfolio-scan { from { transform: scaleX(0); opacity: .3; } to { transform: scaleX(1); opacity: 1; } }
-@keyframes portfolio-dots { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: .16; } }
+@media (max-width: 480px) {
+  .hero-art { height: min(4em, 44svh); }
+  .hero-content .portfolio-actions { gap: .5rem; }
+  .portfolio-button { font-size: .8rem; padding-inline: .7rem; gap: .4rem; }
+  .hero-summary { font-size: .94rem; max-width: 32ch; }
+}
+@media (max-width: 375px) {
+  .portfolio-button { padding-inline: .5rem; }
+  .portfolio-button svg { display: none; }
+}
+@keyframes portfolio-unfold {
+  from { transform: scaleY(.08); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes portfolio-dots { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: .065; } }
 
 .portfolio-experience { background: var(--portfolio-paper); color: var(--portfolio-ink); padding-block: clamp(3rem, 8vw, 7rem); }
 .experience-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1.5rem, 5vw, 4.5rem); }
@@ -259,4 +324,5 @@ html { scroll-padding-top: var(--portfolio-header-height); }
     scroll-behavior: auto !important;
   }
   .portfolio-rift::after { animation: none; }
+  .hero-ribbon { transition-property: none; }
 }
